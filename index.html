@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Senhas - Parque Chimanski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;color:#fff;
+  font-family:'Rubik',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  cursor:none;user-select:none;-webkit-user-select:none;background:#03101c}
+
+/* ---------- fundo ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:
+    radial-gradient(70vmax 50vmax at 10% 0%,rgba(20,200,120,.28),transparent 60%),
+    radial-gradient(70vmax 60vmax at 100% 100%,rgba(40,120,255,.34),transparent 60%),
+    radial-gradient(50vmax 40vmax at 60% 40%,rgba(150,80,255,.16),transparent 65%),
+    linear-gradient(160deg,#04202e,#030f1c 55%,#06142a)}
+.bg i{position:absolute;border-radius:50%;filter:blur(8vmin);opacity:.35;animation:float 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:40vmin;height:40vmin;background:#18e08a;left:-8vmin;top:20%}
+.bg i:nth-child(2){width:46vmin;height:46vmin;background:#2f8bff;right:-10vmin;top:5%;animation-delay:-8s}
+.bg i:nth-child(3){width:38vmin;height:38vmin;background:#9b5cff;left:35%;bottom:-12vmin;animation-delay:-14s}
+@keyframes float{to{transform:translate(6vmin,-5vmin) scale(1.15)}}
+
+/* ---------- grade ----------
+   Retrato : coluna de senhas anteriores à esquerda; à direita vídeo, relógio/clima e senha atual empilhados
+   Paisagem: coluna de senhas anteriores à esquerda; à direita vídeo em cima; embaixo relógio/clima + senha atual */
+.stage{position:fixed;inset:0;z-index:1;display:grid;gap:1.4vmin;padding:1.4vmin;grid-template-columns:30fr 70fr}
+.right{display:grid;gap:1.4vmin;min-height:0;min-width:0;grid-template-rows:52fr 48fr}
+.rbot{display:grid;gap:1.4vmin;min-height:0;min-width:0;grid-template-rows:32fr 68fr}
+@media (min-aspect-ratio:1/1){
+  .stage{grid-template-columns:24fr 76fr}
+  .right{grid-template-rows:64fr 36fr}
+  .rbot{grid-template-rows:none;grid-template-columns:42fr 58fr}
+}
+
+/* ---------- cartões ---------- */
+.card{--c:47,139,255;position:relative;min-width:0;min-height:0;overflow:hidden;
+  container-type:size;border-radius:2.4vmin;
+  background:linear-gradient(155deg,rgba(var(--c),.30),rgba(4,14,28,.90) 62%);
+  border:.45vmin solid rgba(var(--c),.95);
+  box-shadow:0 0 3vmin rgba(var(--c),.45),inset 0 0 4vmin rgba(var(--c),.16)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 28%)}
+.clock{--c:34,224,122}
+.hist{--c:155,92,255}
+.atual{--c:34,224,122}
+.video{--c:47,139,255;background:#04121f}
+.in{--u:min(1cqw,1.5cqh);position:absolute;inset:0;padding:calc(var(--u)*3.2);
+  display:flex;flex-direction:column;min-height:0;min-width:0}
+.hd{display:flex;align-items:center;gap:calc(var(--u)*2);font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;font-size:calc(var(--u)*5.2);line-height:1}
+.hd .ic{flex:none;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;display:grid;place-items:center;
+  font-size:calc(var(--u)*5);background:rgba(var(--c),.95);box-shadow:0 0 calc(var(--u)*3) rgba(var(--c),.8)}
+
+/* ---------- vídeo + logo ---------- */
+#media{position:absolute;inset:0;background:#04121f}
+#media video,#media img.f,#media iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+#media img.f{opacity:0;transition:opacity 1.2s}
+#media img.f.on{opacity:1}
+.scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  background:linear-gradient(180deg,#0a4a8a 0%,#1190d6 45%,#08305c 100%);overflow:hidden}
+.scene svg{position:absolute;left:0;bottom:0;width:200%;height:46%;animation:wave 9s linear infinite}
+.scene svg.w2{opacity:.55;animation-duration:14s;animation-direction:reverse;height:56%}
+@keyframes wave{to{transform:translateX(-50%)}}
+.scene .lg{position:relative;z-index:2;width:46%;max-height:60%}
+.scene .lg img{width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 1cqmin #fff) drop-shadow(0 0 1cqmin #fff)}
+.scene h2{position:relative;z-index:2;font-size:7vmin;font-weight:800;text-shadow:0 .6vmin 2vmin rgba(0,0,0,.4);padding:0 4vmin}
+.scene p{position:relative;z-index:2;font-size:3vmin;opacity:.95;margin-top:1vmin}
+/* só a logo, sem caixa de fundo */
+.logo{position:absolute;z-index:5;top:2.4cqmin;right:2.4cqmin;width:27cqw;line-height:0;pointer-events:none}
+.logo img{display:block;width:100%;height:auto;
+  filter:drop-shadow(0 0 .35cqmin #fff) drop-shadow(0 0 .9cqmin rgba(255,255,255,.95)) drop-shadow(0 .4cqmin .8cqmin rgba(0,0,0,.35))}
+.logo .nm{font-weight:800;font-size:6cqmin;line-height:1.1;text-shadow:0 0 1.5cqmin rgba(80,200,255,.9)}
+@media (max-aspect-ratio:1/1){ .logo{width:38cqw} }
+
+/* ---------- relógio + clima ---------- */
+.clock .in{flex-direction:row;align-items:center;gap:calc(var(--u)*3)}
+.cl{flex:1.15;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.6)}
+.loc{font-weight:600;font-size:calc(var(--u)*4.2);line-height:1.1;opacity:.95;white-space:nowrap}
+.time{font-weight:800;font-size:calc(var(--u)*18);line-height:.95;letter-spacing:-.02em;white-space:nowrap;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 calc(var(--u)*4) rgba(255,255,255,.35)}
+.colon{display:inline-block;animation:blink 1s steps(1) infinite;position:relative;top:-.04em}
+@keyframes blink{50%{opacity:.25}}
+.date{font-weight:500;font-size:calc(var(--u)*4.2);opacity:.9;line-height:1.1;white-space:nowrap}
+.wxc{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--u)*1.4);
+  border-left:.25vmin solid rgba(255,255,255,.18);padding-left:calc(var(--u)*2)}
+.wx{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);line-height:1;white-space:nowrap}
+.wxi{font-size:calc(var(--u)*10)}
+.wxt{font-weight:700;font-size:calc(var(--u)*10)}
+.wxd{text-align:center;font-weight:500;font-size:calc(var(--u)*4.2);line-height:1.1}
+.wxm{text-align:center;font-weight:500;font-size:calc(var(--u)*3.8);opacity:.85;line-height:1.1;white-space:nowrap}
+
+/* ---------- senhas anteriores (com horário) ---------- */
+.hist .in{gap:calc(var(--u)*2.6)}
+.hlist{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.8)}
+.row{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 calc(var(--u)*3.5);gap:calc(var(--u)*2);
+  border-radius:calc(var(--u)*2.4);border:.3vmin solid rgba(190,150,255,.5);
+  background:rgba(60,20,120,.45);animation:drop .7s cubic-bezier(.2,.9,.3,1) both}
+.row .n{font-weight:800;font-variant-numeric:tabular-nums;font-size:min(20cqw,7.5cqh);line-height:1;white-space:nowrap}
+.row .h{font-weight:500;font-variant-numeric:tabular-nums;font-size:min(10cqw,3.8cqh);line-height:1;opacity:.85;white-space:nowrap}
+.row.empty{opacity:.28;animation:none}
+.row:nth-child(1){background:rgba(120,70,230,.6);border-color:rgba(215,185,255,.95)}
+.row:nth-child(2){opacity:.95}.row:nth-child(3){opacity:.88}.row:nth-child(4){opacity:.8}
+.row:nth-child(5){opacity:.72}.row:nth-child(6){opacity:.64}.row:nth-child(n+7){opacity:.56}
+@keyframes drop{from{transform:translateY(-30%);opacity:0}}
+
+/* ---------- senha atual ---------- */
+.atual{background:radial-gradient(90% 90% at 50% 55%,rgba(30,200,110,.55),rgba(4,40,28,.92) 75%);
+  border-color:#3dff9a;box-shadow:0 0 4vmin rgba(40,255,150,.7),inset 0 0 5vmin rgba(40,255,150,.25)}
+.atual .in{gap:calc(var(--u)*2)}
+.atual .hd{justify-content:space-between;font-size:calc(var(--u)*5.6)}
+.tag{margin-left:auto;font-size:calc(var(--u)*4.6);font-weight:800;letter-spacing:.14em;padding:calc(var(--u)*1.2) calc(var(--u)*3.4);
+  border-radius:calc(var(--u)*5);background:#111;color:#ffe24a;opacity:0;transform:scale(.8);transition:all .3s}
+.numwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.num{display:inline-block;white-space:nowrap;font-weight:800;line-height:1;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;color:#fff;
+  text-shadow:0 0 .12em #fff,0 0 .45em rgba(60,255,160,.95),0 0 1em rgba(40,255,140,.7)}
+.num.pop{animation:popin .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes popin{from{transform:scale(.3);opacity:0}}
+
+/* chamando: sem piscar — só verde e branco, borda branca e etiqueta */
+.atual.chamando{border-color:#fff;box-shadow:0 0 5vmin rgba(255,255,255,.75),0 0 8vmin rgba(40,255,150,.8),inset 0 0 6vmin rgba(40,255,150,.35)}
+.atual.chamando .tag{opacity:1;transform:scale(1);background:#fff;color:#0a7a45}
+.atual .in{z-index:1}
+
+/* ---------- avisos de operação ---------- */
+#som{position:fixed;z-index:20;left:50%;bottom:2.4vmin;transform:translateX(-50%);padding:1vmin 2.4vmin;
+  border-radius:3vmin;background:rgba(0,0,0,.65);font-size:2.2vmin;font-weight:500;opacity:.85}
+#som.hide{display:none}
+#ajuda{position:fixed;z-index:30;inset:0;display:none;place-items:center;background:rgba(0,0,0,.82);font-size:2.6vmin}
+#ajuda.on{display:grid}
+#ajuda div{max-width:80vw;line-height:1.7;background:#0b1d33;border:.4vmin solid #2f8bff;border-radius:2vmin;padding:3vmin 4vmin}
+#ajuda h3{font-size:3.4vmin;margin-bottom:1vmin}
+#ajuda kbd{background:#223a5c;border-radius:.8vmin;padding:.1em .6em;font-family:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+
+<main class="stage">
+  <section class="card hist"><div class="in">
+    <div class="hd"><span class="ic">🕘</span><span>Senhas anteriores</span></div>
+    <div class="hlist" id="hlist"></div>
+  </div></section>
+
+  <div class="right">
+    <section class="card video" id="video">
+      <div id="media"></div>
+      <div class="logo" id="logo"></div>
+    </section>
+
+    <div class="rbot">
+      <section class="card clock"><div class="in">
+        <div class="cl">
+          <div class="loc">📍 <span id="cidade"></span></div>
+          <div class="time"><span id="hh">--</span><span class="colon">:</span><span id="mm">--</span></div>
+          <div class="date" id="data"></div>
+        </div>
+        <div class="wxc">
+          <div class="wx"><span class="wxi" id="wxi">⛅</span><span class="wxt" id="wxt">--°C</span></div>
+          <div class="wxd" id="wxd">Carregando previsão…</div>
+          <div class="wxm" id="wxm">&nbsp;</div>
+        </div>
+      </div></section>
+
+      <section class="card atual" id="atual"><div class="in">
+        <div class="hd"><span class="ic">🎟️</span><span>Senha atual</span><span class="tag">CHAMANDO</span></div>
+        <div class="numwrap" id="numwrap"><div class="num" id="num">---</div></div>
+      </div></section>
+    </div>
+  </div>
+</main>
+
+<div id="som">🔊 Pressione qualquer tecla para ativar o som</div>
+<div id="ajuda"><div>
+  <h3>Teclado do operador</h3>
+  <kbd>0-9</kbd> digita a senha (não aparece na tela) &nbsp;·&nbsp; <kbd>Enter</kbd> chama<br>
+  <kbd>Backspace</kbd> apaga &nbsp;·&nbsp; <kbd>Esc</kbd> cancela o que foi digitado<br>
+  <kbd>*</kbd> chama de novo a senha atual &nbsp;·&nbsp; <kbd>Delete</kbd> desfaz a última chamada<br>
+  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> zera tudo &nbsp;·&nbsp; <kbd>F1</kbd> fecha esta ajuda
+</div></div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO — edite aqui
+   ===================================================================== */
+const CONFIG = {
+  nomeParque : 'Parque Chimanski',
+  logo       : 'media/logo.png',
+  cidade     : 'Fazenda Rio Grande - PR',
+  lat        : -25.6628,                  // coordenadas para a previsão do tempo (Open-Meteo)
+  lon        : -49.3086,
+  fuso       : 'America/Sao_Paulo',
+
+  // Mídia do quadro grande. Prioridade: youtubeId > videos > imagens > cenário animado
+  youtubeId  : '',
+  videos     : ['media/video1.mp4'],      // toca em sequência e repete; arquivos inexistentes são ignorados
+  imagens    : [],
+  segundosPorImagem : 8,
+  videoMudo  : true,                      // vídeo sem som para a chamada ser ouvida
+
+  qtdHistorico  : 8,
+  maxDigitos    : 5,
+
+  // Som da chamada: se o arquivo existir, toca ele; senão usa um "ding-dong" gerado pelo navegador.
+  somArquivo : 'media/chamada.mp3',
+  somInicio  : 0,           // segundos — use 15 e 17 se o arquivo for o áudio inteiro do vídeo (trecho 0:15 a 0:17)
+  somFim     : 0,           // 0 = toca o arquivo até o fim
+  somChamada : true,
+  vozChamada : true,        // fala "Senha 242" depois do som
+  repeticoesVoz : 2,
+  segundosChamando : 12,    // tempo do destaque amarelo piscando
+  limparDigitacaoApos : 20  // s: descarta digitação esquecida
+};
+
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const fmtH = new Intl.DateTimeFormat('pt-BR',{timeZone:CONFIG.fuso,hour:'2-digit',minute:'2-digit',hour12:false});
+const fmtD = new Intl.DateTimeFormat('pt-BR',{timeZone:CONFIG.fuso,weekday:'long',day:'numeric',month:'long'});
+const horaAgora = () => fmtH.format(new Date());
+
+/* =====================================================================
+   Relógio
+   ===================================================================== */
+$('cidade').textContent = CONFIG.cidade;
+function tick(){
+  const now = new Date();
+  const [h,m] = fmtH.format(now).split(':');
+  $('hh').textContent = h; $('mm').textContent = m;
+  const t = fmtD.format(now); $('data').textContent = t.charAt(0).toUpperCase()+t.slice(1);
+}
+tick(); setInterval(tick,1000);
+
+/* =====================================================================
+   Previsão do tempo (Open-Meteo, sem chave)
+   ===================================================================== */
+const WMO = {
+  0:['Céu limpo','☀️','🌙'],1:['Predomínio de sol','🌤️','🌙'],2:['Sol com algumas nuvens','⛅','☁️'],3:['Nublado','☁️','☁️'],
+  45:['Neblina','🌫️','🌫️'],48:['Neblina','🌫️','🌫️'],
+  51:['Garoa fraca','🌦️','🌧️'],53:['Garoa','🌦️','🌧️'],55:['Garoa forte','🌧️','🌧️'],
+  56:['Garoa gelada','🌧️','🌧️'],57:['Garoa gelada','🌧️','🌧️'],
+  61:['Chuva fraca','🌦️','🌧️'],63:['Chuva','🌧️','🌧️'],65:['Chuva forte','🌧️','🌧️'],
+  66:['Chuva gelada','🌧️','🌧️'],67:['Chuva gelada','🌧️','🌧️'],
+  80:['Pancadas de chuva','🌦️','🌧️'],81:['Pancadas de chuva','🌧️','🌧️'],82:['Pancadas fortes','⛈️','⛈️'],
+  95:['Tempestade','⛈️','⛈️'],96:['Tempestade com granizo','⛈️','⛈️'],99:['Tempestade com granizo','⛈️','⛈️']
+};
+async function clima(){
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude='+CONFIG.lat+'&longitude='+CONFIG.lon+
+    '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max'+
+    '&timezone='+encodeURIComponent(CONFIG.fuso)+'&forecast_days=1';
+  try{
+    const r = await fetch(url,{cache:'no-store'});
+    if(!r.ok) throw 0;
+    const j = await r.json();
+    const c = j.current, d = j.daily;
+    const w = WMO[c.weather_code] || ['—','⛅','☁️'];
+    $('wxi').textContent = c.is_day ? w[1] : w[2];
+    $('wxt').textContent = Math.round(c.temperature_2m)+'°C';
+    $('wxd').textContent = w[0];
+    $('wxm').textContent = '↑'+Math.round(d.temperature_2m_max[0])+'°  ↓'+Math.round(d.temperature_2m_min[0])+'°  ·  🌧 '+(d.precipitation_probability_max[0] ?? 0)+'%';
+    store.set('wx',{i:$('wxi').textContent,t:$('wxt').textContent,d:$('wxd').textContent,m:$('wxm').textContent});
+  }catch(e){
+    const s = store.get('wx');            // sem internet: mostra a última leitura
+    if(s){ $('wxi').textContent=s.i; $('wxt').textContent=s.t; $('wxd').textContent=s.d; $('wxm').textContent=s.m; }
+    else { $('wxd').textContent = 'Previsão indisponível'; }
+  }
+}
+clima(); setInterval(clima,10*60*1000);
+
+/* =====================================================================
+   Logo (só a imagem, sem fundo)
+   ===================================================================== */
+(function(){
+  const L = $('logo');
+  const texto = ()=>{ L.innerHTML = '<div class="nm"></div>'; L.firstChild.textContent = CONFIG.nomeParque; };
+  if(!CONFIG.logo){ texto(); return; }
+  const img = new Image(); img.alt = CONFIG.nomeParque;
+  img.onload = ()=>{ L.innerHTML=''; L.appendChild(img); };
+  img.onerror = texto;
+  img.src = CONFIG.logo;
+})();
+
+/* =====================================================================
+   Mídia: YouTube > vídeos > fotos > cenário animado
+   ===================================================================== */
+const media = $('media');
+function cenario(){
+  media.innerHTML = '<div class="scene"><div class="lg"></div>'+
+   '<svg class="w2" viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="#2fb4ff" d="M0 60 Q150 0 300 60 T600 60 T900 60 T1200 60 V120 H0Z"/></svg>'+
+   '<svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="#0a5aa8" d="M0 70 Q150 20 300 70 T600 70 T900 70 T1200 70 V120 H0Z"/></svg></div>';
+  const lg = media.querySelector('.lg'), im = new Image();
+  im.onload = ()=>{ lg.appendChild(im); }; im.onerror = ()=>{ lg.outerHTML='<h2></h2>'; media.querySelector('h2').textContent=CONFIG.nomeParque; };
+  im.src = CONFIG.logo;
+  $('logo').style.display='none';
+}
+function fotos(){
+  const ok = [];
+  let pend = CONFIG.imagens.length;
+  if(!pend) return cenario();
+  CONFIG.imagens.forEach((src,i)=>{
+    const im = new Image(); im.className='f';
+    im.onload  = ()=>{ ok[i]=im; if(!--pend) iniciar(); };
+    im.onerror = ()=>{ if(!--pend) iniciar(); };
+    im.src = src;
+  });
+  function iniciar(){
+    const lista = ok.filter(Boolean);
+    if(!lista.length) return cenario();
+    media.innerHTML=''; lista.forEach(im=>media.appendChild(im));
+    let k = 0; lista[0].classList.add('on');
+    if(lista.length>1) setInterval(()=>{ lista[k].classList.remove('on'); k=(k+1)%lista.length; lista[k].classList.add('on'); },CONFIG.segundosPorImagem*1000);
+  }
+}
+function videos(){
+  const lista = CONFIG.videos.slice(); let k = 0, falhas = 0;
+  if(!lista.length) return fotos();
+  const v = document.createElement('video');
+  v.muted = CONFIG.videoMudo; v.autoplay = true; v.playsInline = true; v.preload='auto';
+  if(lista.length===1) v.loop = true;
+  media.innerHTML=''; media.appendChild(v);
+  function tocar(){
+    if(falhas>=lista.length){ v.remove(); return fotos(); }
+    v.src = lista[k]; v.play().catch(()=>{});
+  }
+  v.addEventListener('ended',()=>{ k=(k+1)%lista.length; falhas = 0; tocar(); });
+  v.addEventListener('error',()=>{ falhas++; k=(k+1)%lista.length; tocar(); });
+  v.addEventListener('stalled',()=>{ setTimeout(()=>{ if(v.readyState<3) v.load(); },8000); });
+  tocar();
+}
+if(CONFIG.youtubeId){
+  const id = CONFIG.youtubeId;
+  media.innerHTML = '<iframe allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/'+id+
+    '?autoplay=1&mute=1&loop=1&playlist='+id+'&controls=0&rel=0&modestbranding=1&playsinline=1"></iframe>';
+} else videos();
+
+/* =====================================================================
+   Senhas  (somente números; cada chamada guarda o horário)
+   ===================================================================== */
+// migra dados antigos ("A242" -> 242)
+function norm(x){
+  if(!x) return null;
+  if(typeof x==='string') return { n:x.replace(/\D/g,''), t:'' };
+  return { n:String(x.n).replace(/\D/g,''), t:x.t||'' };
+}
+let estado = store.get('senhas2') || store.get('senhas') || { atual:null, hist:[] };
+estado = { atual:norm(estado.atual), hist:(estado.hist||[]).map(norm).filter(e=>e&&e.n) };
+let buffer = '', bufTimer = null, chamandoTimer = null;
+function salvar(){ store.set('senhas2',estado); }
+
+function fitNum(){
+  const el = $('num'), box = $('numwrap');
+  let lo=10, hi=Math.floor(box.clientHeight), best=lo;
+  while(lo<=hi){
+    const mid=(lo+hi)>>1; el.style.fontSize=mid+'px';
+    if(el.offsetWidth<=box.clientWidth*.96 && el.offsetHeight<=box.clientHeight){ best=mid; lo=mid+1; } else hi=mid-1;
+  }
+  el.style.fontSize=best+'px';
+}
+function renderHist(animar){
+  const box = $('hlist'); box.innerHTML='';
+  for(let i=0;i<CONFIG.qtdHistorico;i++){
+    const d = document.createElement('div'); d.className='row';
+    const e = estado.hist[i];
+    if(e){
+      d.innerHTML = '<span class="n"></span><span class="h"></span>';
+      d.querySelector('.n').textContent = e.n;
+      d.querySelector('.h').textContent = e.t;
+      if(!animar) d.style.animation='none';
+    } else { d.classList.add('empty'); d.innerHTML='<span class="n">—</span><span class="h"></span>'; }
+    box.appendChild(d);
+  }
+}
+function renderAtual(animar){
+  const n = $('num');
+  n.textContent = estado.atual ? estado.atual.n : '---';
+  fitNum();
+  if(animar){ n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
+}
+
+/* ---- som ---- */
+let ctx = null;
+function audio(){
+  try{
+    if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended') ctx.resume();
+    if(ctx.state==='running') $('som').classList.add('hide');
+  }catch(e){}
+  return ctx;
+}
+function nota(freq,t0,dur,vol){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type='sine'; o.frequency.value=freq;
+  const o2 = ctx.createOscillator(); o2.type='triangle'; o2.frequency.value=freq*2;
+  const g2 = ctx.createGain(); g2.gain.value=.25;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+  o.start(t0); o2.start(t0); o.stop(t0+dur+.05); o2.stop(t0+dur+.05);
+}
+function gongo(){            // "ding-dong-ding" de reserva
+  if(!audio() || ctx.state!=='running') return 0;
+  const t = ctx.currentTime+.02;
+  nota(880,t,.7,.5); nota(659.25,t+.38,.7,.5); nota(783.99,t+.76,1.0,.5);
+  return 1.9;
+}
+const somArq = (()=>{
+  if(!CONFIG.somArquivo) return null;
+  const a = new Audio(); a.preload='auto'; a.dataset.ok='0';
+  a.addEventListener('canplaythrough',()=>{ a.dataset.ok='1'; });
+  a.addEventListener('loadeddata',()=>{ a.dataset.ok='1'; });
+  a.addEventListener('error',()=>{ a.dataset.ok='0'; });
+  a.src = CONFIG.somArquivo; return a;
+})();
+function tocarSom(){          // devolve a duração (s) para a voz esperar
+  if(somArq && somArq.dataset.ok==='1'){
+    try{
+      const ini = CONFIG.somInicio||0;
+      somArq.pause(); somArq.currentTime = ini; somArq.volume = 1; somArq.play().catch(()=>{});
+      if(CONFIG.somFim>ini){ setTimeout(()=>somArq.pause(),(CONFIG.somFim-ini)*1000); return CONFIG.somFim-ini+.2; }
+      return Math.max(0,(somArq.duration||2)-ini)+.2;
+    }catch(e){}
+  }
+  return gongo();
+}
+function falar(numero){
+  if(!CONFIG.vozChamada || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const voz = speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang));
+    for(let i=0;i<CONFIG.repeticoesVoz;i++){
+      const u = new SpeechSynthesisUtterance('Senha '+parseInt(numero,10));
+      u.lang='pt-BR'; u.rate=.85; u.pitch=1; u.volume=1; if(voz) u.voice=voz;
+      speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+function anunciar(n){
+  const el = $('atual');
+  el.classList.add('chamando');
+  clearTimeout(chamandoTimer);
+  chamandoTimer = setTimeout(()=>el.classList.remove('chamando'),CONFIG.segundosChamando*1000);
+  let espera = 0;
+  if(CONFIG.somChamada) espera = tocarSom();
+  setTimeout(()=>falar(n),espera*1000);
+}
+
+/* ---- ações ---- */
+function chamar(n){
+  if(estado.atual) estado.hist.unshift(estado.atual);
+  estado.hist = estado.hist.slice(0,Math.max(CONFIG.qtdHistorico,10));
+  estado.atual = { n:n, t:horaAgora() };   // horário em que a senha foi chamada
+  salvar(); renderHist(true); renderAtual(true); anunciar(n);
+}
+function rechamar(){ if(estado.atual){ renderAtual(true); anunciar(estado.atual.n); } }
+function desfazer(){
+  if(!estado.atual) return;
+  estado.atual = estado.hist.shift() || null;
+  salvar(); renderHist(false); renderAtual(true);
+  $('atual').classList.remove('chamando'); try{speechSynthesis.cancel();}catch(e){}
+  if(somArq) somArq.pause();
+}
+function zerar(){
+  estado = { atual:null, hist:[] }; salvar();
+  renderHist(false); renderAtual(false); $('atual').classList.remove('chamando');
+}
+function confirmar(){
+  const b = buffer; buffer=''; clearTimeout(bufTimer);
+  if(b) chamar(b);
+}
+
+/* ---- teclado (nada do que é digitado aparece na tela) ---- */
+document.addEventListener('keydown', e=>{
+  audio();
+  const k = e.key;
+  if(k==='F1'){ e.preventDefault(); $('ajuda').classList.toggle('on'); return; }
+  if(e.ctrlKey && e.altKey && k.toLowerCase()==='r'){ e.preventDefault(); zerar(); return; }
+  if(e.ctrlKey||e.altKey||e.metaKey) return;          // deixa F11, Ctrl+R etc. funcionarem
+  if(/^F\d+$/.test(k)) return;
+  e.preventDefault();
+  clearTimeout(bufTimer);
+  if(k==='Enter'){ confirmar(); return; }
+  if(k==='Escape'){ buffer=''; $('ajuda').classList.remove('on'); return; }
+  if(k==='Backspace'){ buffer = buffer.slice(0,-1); }
+  else if(k==='Delete'){ buffer=''; desfazer(); return; }
+  else if(k==='*'){ buffer=''; rechamar(); return; }
+  else if(/^[0-9]$/.test(k) && buffer.length<CONFIG.maxDigitos){ buffer += k; }
+  if(buffer) bufTimer = setTimeout(()=>{ buffer=''; },CONFIG.limparDigitacaoApos*1000);
+});
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); }
+
+/* ---- inicialização / robustez ---- */
+renderHist(false); renderAtual(false);
+window.addEventListener('resize',()=>{ fitNum(); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ fitNum(); });
+setTimeout(()=>{ audio(); },500);
+(async function wake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request('screen'); }catch(e){} })();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(()=>{}); });
+// recarrega todo dia às 04:00 (o estado das senhas é preservado)
+setInterval(()=>{ const n=new Date(); if(n.getHours()===4 && n.getMinutes()===0 && n.getSeconds()<2) location.reload(); },1000);
+</script>
+</body>
+</html>
