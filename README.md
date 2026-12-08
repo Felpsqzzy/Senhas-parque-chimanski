@@ -4,7 +4,7 @@ Site estático (HTML puro, sem build). Funciona na Vercel como está.
 
 ## Estrutura
 - `index.html` — o painel (configurações no topo do `<script>`, objeto `CONFIG`)
-- `media/video1.mp4` — vídeo do parque (sem áudio)
+- `media/video1.MOV` — vídeo do parque (sem áudio)
 - `media/logo.png` — logo
 - `media/chamada.mp3` — som da chamada
 - `vercel.json` — cache dos arquivos de mídia
